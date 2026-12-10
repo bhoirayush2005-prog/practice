@@ -22,6 +22,10 @@ def sub(num1 : int,num2 :int):
 
 @app.post("/division")
 def div(num1 :int,num2 :int):
+    if b == 0:
+        return {
+            'result':"Division by zero is not allowed"
+        }
     return {
         'result':num1//num2
     }
