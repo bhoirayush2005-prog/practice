@@ -1,31 +1,79 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
 
 app = FastAPI()
 
+
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://127.0.0.1:5500",
+        "http://localhost:5500"
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+# Homepage
+@app.get("/")
+def home():
+    return {
+        "message": "Welcome to Calculator API"
+    }
+
+
+# Health check
+@app.get("/health")
+def health():
+    return {
+        "message": "Server is running"
+    }
+
+
+# Pydantic model
+class CalculatorInput(BaseModel):
+    num1: float
+    num2: float
+
+
+# Addition
 @app.post("/addition")
-def add(num1 : int, num2: int):
+def addition(data: CalculatorInput):
     return {
-        'result': num1 + num2
-        }
+        "result": data.num1 + data.num2
+    }
 
+
+# Subtraction
 @app.post("/subtraction")
-def sub(num1 : int,num2 :int):
+def subtraction(data: CalculatorInput):
     return {
-        'result':num1 - num2 
+        "result": data.num1 - data.num2
     }
 
-@app.post("/multiplication")
-def sub(num1 : int,num2 :int):
+
+# Multiplication
+@app.post("/multiply")
+def multiply(data: CalculatorInput):
     return {
-        'result':num1 * num2 
+        "result": data.num1 * data.num2
     }
 
+
+# Division
 @app.post("/division")
-def div(num1 :int,num2 :int):
-    if b == 0:
-        return {
-            'result':"Division by zero is not allowed"
-        }
+def division(data: CalculatorInput):
+
+    if data.num2 == 0:
+        raise HTTPException(
+            status_code=400,
+            detail="Division by zero not allowed"
+        )
+
     return {
-        'result':num1//num2
+        "result": data.num1 / data.num2
     }
